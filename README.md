@@ -181,13 +181,13 @@ To make sure that the dump is correct - it is highly recommended (at your discre
 
 1) Connect the microSD card to the PC and divide it into two partitions. The card can be of any size, but the first partition must not exceed 2GB. 
    Format the first partition of the microSD card as FAT/FAT16 (2GB limit). FAT stands for File Allocation Table.
-2) Download `u-boot-hi3518ev200-universal.bin` and copy this file to the first partition of the microSD card:
-        https://github.com/OpenIPC/firmware/releases/download/latest/u-boot-hi3518ev200-universal.bin
+2) Download `u-boot-hi3518ev200-nor.bin` and copy this file to the first partition of the microSD card:
+        https://github.com/OpenIPC/firmware/releases/download/latest/u-boot-hi3518ev200-nor.bin
 3) Insert microSD card in to camera microSD card slot.
 4) [Connect](https://github.com/OpenIPC/device-cip-37210/blob/main/README.md#connecting-usb-uart-adapter) the camera to the computer with the USB-UART adapter.
-5) Insert prepared microSD card (with `u-boot-hi3518ev200-universal.bin` file) into camera microSD card slot.
+5) Insert prepared microSD card (with `u-boot-hi3518ev200-nor.bin` file) into camera microSD card slot.
     If not inserted before powering up the camera then card will not appear even after `mmc rescan`.
-6) Load OpenIPC `u-boot-hi3518ev200-universal.bin` U-Boot with [OpenIPC BURN utility](https://github.com/OpenIPC/burn) to SoC RAM. 
+6) Load OpenIPC `u-boot-hi3518ev200-nor.bin` U-Boot with [OpenIPC BURN utility](https://github.com/OpenIPC/burn) to SoC RAM. 
     Videos [here](https://www.youtube.com/playlist?list=PLh0sgk8j8CfsMPq9OraSt5dobTIe8NXmw).
     
 7) **From this step without a [backup](https://github.com/OpenIPC/device-cip-37210/blob/main/README.md#backup-factory-firmware) it will be impossible to restore the factory firmware!**
@@ -198,7 +198,7 @@ To make sure that the dump is correct - it is highly recommended (at your discre
 
 `fatls mmc 0`
 
-`fatload mmc 0 0x82000000 u-boot-hi3518ev200-universal.bin`
+`fatload mmc 0 0x82000000 u-boot-hi3518ev200-nor.bin`
 
 `sf probe 0`
 
@@ -212,9 +212,9 @@ Where:
 
 `mw.b 0x82000000 ff 0x1000000` clear a section of SoC RAM 0x1000000 (hex) bytes for a 16MB chip with starting address 0x82000000 with FF
 
-`fatls mmc 0` u-boot-hi3518ev200-universal.bin should appear in output
+`fatls mmc 0` u-boot-hi3518ev200-nor.bin should appear in output
 
-`fatload mmc 0 0x82000000 u-boot-hi3518ev200-universal.bin` load u-boot-hi3518ev200-universal.bin file from microSD card to the SoC RAM starting from address 0x82000000
+`fatload mmc 0 0x82000000 u-boot-hi3518ev200-nor.bin` load u-boot-hi3518ev200-nor.bin file from microSD card to the SoC RAM starting from address 0x82000000
 
 `sf probe 0` select serial flash as current device
 
@@ -230,17 +230,9 @@ If not so, repeat from step 6.
 
 After this step the camera should boot from the spi flash with OpenIPC U-Boot.
 
-To enter OpenIPC U-boot console hit any key during message appear.
-
-Issue command:
-
-`run setnor16m`
-
-it will setup partion for 16 megabyte spi flash.
-
-Camera will reboot immediatly. 
-
-To enter OpenIPC U-boot console again hit any key during message appear.
+To enter OpenIPC U-boot console press Ctrl-C during message appear (other keys do not stop it).
+It finds the kernel and rootfs on the flash by itself, so there is no partition setup to run.
+Until they are written it reports no bootable firmware and tries to fetch it over TFTP, so press Ctrl-C right away.
 
 [Back to Table of contents](https://github.com/OpenIPC/device-cip-37210/blob/main/README.md#table-of-contents)
 
@@ -255,7 +247,7 @@ extract archive and save uImage.hi3518ev200 (kernel) and rootfs.squashfs.hi3518e
 2) Insert microSD card into camera microSD card slot.
 
 3) Power up your camera. From this moment you should be able to boot from the spi flash OpenIPC U-Boot (without BURN utility). If not so, you should correctly re/flash OpenIPC U-Boot to the spi flash ([U-boot step](https://github.com/OpenIPC/device-cip-37210/blob/main/README.md#flashing-openipc-u-boot)).
-To enter OpenIPC U-boot console hit any key during message appear. 
+To enter OpenIPC U-boot console press Ctrl-C during message appear. 
 
 4)  Execute from OpenIPC U-boot command line booted from the spi flash (line by line and not all together):
 
@@ -275,7 +267,7 @@ Where:
 
 `mw.b 0x82000000 ff 0x1000000` clear a section of SoC RAM 0x1000000 (hex) bytes for a 16MB chip with starting address 0x82000000 with FF
 
-`fatls mmc 0` u-boot-hi3518ev200-universal.bin should appear in output
+`fatls mmc 0` uImage.hi3518ev200 should appear in output
 
 `fatload mmc 0 0x82000000 uImage.hi3518ev200` load uImage.hi3518ev200 file from microSD card to the SoC RAM starting from address 0x82000000
 
@@ -307,7 +299,7 @@ extract archive and save rootfs.squashfs.hi3518ev200 (root file system) file to 
 4) Insert microSD card into camera microSD card slot.
 
 5) Power up your camera. At this moment you should be able to boot from the spi flash OpenIPC U-Boot (without BURN utility). If not so, you should correctly re/flash OpenIPC U-Boot to the spi flash ([U-boot step](https://github.com/OpenIPC/device-cip-37210/blob/main/README.md#flashing-openipc-u-boot)).
-To enter OpenIPC U-boot console hit any key during message appear. 
+To enter OpenIPC U-boot console press Ctrl-C during message appear. 
 
 6) Execute from OpenIPC U-boot command line booted from the spi flash (line by line and not all together):
 
